@@ -1,0 +1,13 @@
+node_modules/
+.venv/
+venv/
+__pycache__/
+.DS_Store
+*.log
+logs/
+.env
+.env.*
+CREDENCIALES*
+*.pem
+*.key
+state/

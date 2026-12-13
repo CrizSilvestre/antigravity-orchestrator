@@ -1,0 +1,692 @@
+<title>Orquestador Antigravity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --ground:      #F5F6F8;
+    --surface:     #FFFFFF;
+    --surface-2:   #EAEDF1;
+    --ink:         #141B22;
+    --ink-2:       #4A5763;
+    --ink-3:       #7C8894;
+    --rule:        #DBE0E6;
+    --rule-strong: #B9C2CC;
+    --accent:      #B45309;
+    --accent-ink:  #8A3D06;
+    --accent-soft: #FAEEDD;
+    --ok:          #15653F;
+    --ok-soft:     #E3F1E9;
+    --warn:        #8A4B0B;
+    --warn-soft:   #FBEEDC;
+    --danger:      #9E1239;
+    --danger-soft: #FBE7EC;
+    --code-bg:     #EFF2F5;
+
+    --f-display: "IBM Plex Sans Condensed", "Helvetica Neue", Arial, sans-serif;
+    --f-body:    "IBM Plex Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --f-mono:    "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #10151A;
+      --surface:     #171E25;
+      --surface-2:   #1F2831;
+      --ink:         #E8ECF0;
+      --ink-2:       #A3B0BC;
+      --ink-3:       #6F7D8A;
+      --rule:        #2A343E;
+      --rule-strong: #3C4854;
+      --accent:      #E8983C;
+      --accent-ink:  #F0AC5E;
+      --accent-soft: #2A2014;
+      --ok:          #5DD48F;
+      --ok-soft:     #14281D;
+      --warn:        #F0B44B;
+      --warn-soft:   #2A2014;
+      --danger:      #FB7185;
+      --danger-soft: #2B1218;
+      --code-bg:     #1C242C;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #10151A;
+    --surface:     #171E25;
+    --surface-2:   #1F2831;
+    --ink:         #E8ECF0;
+    --ink-2:       #A3B0BC;
+    --ink-3:       #6F7D8A;
+    --rule:        #2A343E;
+    --rule-strong: #3C4854;
+    --accent:      #E8983C;
+    --accent-ink:  #F0AC5E;
+    --accent-soft: #2A2014;
+    --ok:          #5DD48F;
+    --ok-soft:     #14281D;
+    --warn:        #F0B44B;
+    --warn-soft:   #2A2014;
+    --danger:      #FB7185;
+    --danger-soft: #2B1218;
+    --code-bg:     #1C242C;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16px;
+    line-height: 1.62;
+    margin: 0;
+    padding: 0 20px 96px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; }
+
+  /* ---------- cabecera ---------- */
+  header.doc {
+    padding: 60px 0 30px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 8px;
+  }
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(38px, 7vw, 58px);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .standfirst {
+    font-size: 18px;
+    color: var(--ink-2);
+    margin: 0;
+    max-width: 60ch;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    padding: 14px 0 0;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 44px;
+  }
+
+  /* ---------- tipografía general ---------- */
+  h2 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 27px;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 56px 0 6px;
+    text-wrap: balance;
+  }
+  h2 + .sub {
+    color: var(--ink-2);
+    margin: 0 0 26px;
+    max-width: 62ch;
+  }
+  h3 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 19px;
+    margin: 32px 0 8px;
+    letter-spacing: -0.005em;
+  }
+  p { margin: 0 0 16px; max-width: 66ch; }
+  a { color: var(--accent-ink); }
+  strong { font-weight: 600; }
+  code {
+    font-family: var(--f-mono);
+    font-size: 0.875em;
+    background: var(--code-bg);
+    padding: 0.12em 0.36em;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+
+  /* ---------- pasos numerados ---------- */
+  .step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0 22px;
+    padding: 30px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .step:first-of-type { border-top: 2px solid var(--rule-strong); }
+  .step-n {
+    font-family: var(--f-mono);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--accent);
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .step-n small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    font-weight: 500;
+    margin-top: 7px;
+  }
+  .step h3 { margin-top: 0; }
+  .step > div > :last-child { margin-bottom: 0; }
+
+  .once {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--rule-strong);
+  }
+  .once .step-n { color: var(--ink-3); }
+  .once, .once + .once { padding-left: 18px; padding-right: 18px; }
+
+  /* ---------- bloques de comando y diálogo ---------- */
+  pre {
+    font-family: var(--f-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 13px 15px;
+    margin: 0 0 16px;
+    overflow-x: auto;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .cmd { border-left: 3px solid var(--accent); }
+
+  .say {
+    border-left: 3px solid var(--rule-strong);
+    padding: 2px 0 2px 18px;
+    margin: 0 0 14px;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .say em { font-style: normal; color: var(--ink-3); }
+
+  /* ---------- avisos ---------- */
+  .note {
+    border-radius: 4px;
+    padding: 15px 17px;
+    margin: 0 0 18px;
+    font-size: 15px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .note > :last-child { margin-bottom: 0; }
+  .note .label {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .note.caution { background: var(--warn-soft); border-color: var(--warn); }
+  .note.caution .label { color: var(--warn); }
+  .note.danger  { background: var(--danger-soft); border-color: var(--danger); }
+  .note.danger .label { color: var(--danger); }
+  .note.ok      { background: var(--ok-soft); border-color: var(--ok); }
+  .note.ok .label { color: var(--ok); }
+
+  /* ---------- tablas ---------- */
+  .tw { overflow-x: auto; margin: 0 0 20px; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14.5px;
+    min-width: 480px;
+  }
+  th {
+    text-align: left;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 0 14px 8px 0;
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 14px 11px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  td:last-child, th:last-child { padding-right: 0; }
+  td.tool { font-family: var(--f-mono); font-size: 13px; white-space: nowrap; color: var(--ink); }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .lane {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .lane.c { color: var(--ok); }
+  .lane.b { color: var(--ink-2); }
+  .lane.s { color: var(--accent); }
+
+  /* ---------- formas de invocar ---------- */
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 0 0 22px;
+  }
+  .way {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 15px 17px 17px;
+  }
+  .way-k {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-ink);
+    margin-bottom: 8px;
+  }
+  .way p { margin: 0; font-size: 14.5px; line-height: 1.55; }
+
+  /* ---------- capas del presupuesto ---------- */
+  .layers { display: flex; flex-direction: column; gap: 10px; margin: 0 0 20px; }
+  .layer {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .layer b {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--accent);
+    padding-top: 3px;
+  }
+  .layer p { margin: 0; font-size: 15px; }
+  .layer p + p { margin-top: 5px; color: var(--ink-2); font-size: 14px; }
+
+  ul { margin: 0 0 16px; padding-left: 20px; max-width: 66ch; }
+  li { margin-bottom: 7px; }
+  li::marker { color: var(--ink-3); }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: 52px 0;
+  }
+
+  footer.doc {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.8;
+  }
+
+  @media (max-width: 560px) {
+    .step { grid-template-columns: 40px 1fr; gap: 0 14px; }
+    .step-n { font-size: 23px; }
+    h1 { font-size: 34px; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="doc">
+    <p class="eyebrow">Manual de uso</p>
+    <h1>Orquestador Antigravity</h1>
+    <p class="standfirst">Claude reparte el trabajo, los agentes de Antigravity lo ejecutan, y tu cuota Pro deja de estar parada. Esto es cómo se usa, de principio a fin.</p>
+  </header>
+
+  <div class="meta">
+    <span>CSilvestre</span>
+    <span>v0.1.0</span>
+    <span>24 ago 2026</span>
+  </div>
+
+  <h2>Lo esencial en un párrafo</h2>
+  <p class="sub">Antes de los pasos, el modelo mental. Si te quedas solo con esto, ya puedes usarlo.</p>
+
+  <p><strong>Tú no llamas a las herramientas: se lo pides a Claude en lenguaje normal.</strong> Le dices qué quieres hacer y sobre qué carpeta; él lo trocea en tareas, elige a qué modelo mandar cada una, las encola y las ejecuta. Los agentes de Antigravity trabajan en tus ficheros de verdad. Al terminar te llega un informe con lo que hizo cada uno y cuántos tokens costó.</p>
+
+  <div class="note ok">
+    <span class="label">La frase que lo resume</span>
+    <p>«Coge la carpeta <em>X</em> y que los agentes hagan <em>Y</em>» → Claude se encarga del resto.</p>
+  </div>
+
+  <h2>Usarlo en cualquier chat</h2>
+  <p class="sub">No hace falta abrir este proyecto ni recordar nada. Hay tres maneras de arrancar, de más explícita a más natural — todas valen igual.</p>
+
+  <div class="ways">
+    <div class="way">
+      <span class="way-k">/orquestador</span>
+      <p><strong>Invocarlo a mano.</strong> Escribes la barra y el nombre, como cualquier comando. Puedes añadir la instrucción detrás: <code>/orquestador documenta los parsers de aerogate</code>.</p>
+    </div>
+    <div class="way">
+      <span class="way-k">Decirlo sin más</span>
+      <p><strong>Se activa solo.</strong> Frases como «que los agentes hagan…», «reparte esto entre agentes», «mándalo a Antigravity» o «¿cómo va la cuota?» lo despiertan sin que nombres nada.</p>
+    </div>
+    <div class="way">
+      <span class="way-k">Sin nada</span>
+      <p><strong>Las herramientas siempre están.</strong> Están registradas a nivel de usuario, así que aparecen en cualquier chat aunque no invoques nada.</p>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="label">Qué aporta entonces la skill</span>
+    <p>Las herramientas ya estaban disponibles sin ella. Lo que añade es el <strong>criterio</strong>: sin la skill, en un chat nuevo Claude tendría los mandos pero no el manual — no sabría cómo dimensionar las tareas, qué carril elegir, ni que debe revisar el trabajo en lugar de fiarse de un «completado». Con ella entra sabiéndolo desde el primer mensaje.</p>
+  </div>
+
+  <h2>Preparación</h2>
+  <p class="sub">Tres cosas que solo se hacen una vez. Si ya las hiciste, salta directo al flujo.</p>
+
+  <section class="step once">
+    <div class="step-n">A<small>UNA VEZ</small></div>
+    <div>
+      <h3>El servidor y la skill ya están instalados</h3>
+      <p>Ambos a nivel de usuario, así que cargan en <strong>cualquier</strong> sesión de Claude Code, estés en la carpeta que estés:</p>
+      <pre class="cmd"><code>claude mcp list          # antigravity … ✔ Connected
+ls ~/.claude/skills/orquestador</code></pre>
+      <p>El servidor MCP aporta los mandos; la skill, el criterio para usarlos.</p>
+    </div>
+  </section>
+
+  <section class="step once">
+    <div class="step-n">B<small>UNA VEZ</small></div>
+    <div>
+      <h3>Reinicia Claude Code tras cada cambio</h3>
+      <p>Tanto los servidores MCP como las skills se cargan al arrancar. Si se toca el código del orquestador o el texto de la skill, la sesión abierta sigue usando la versión vieja hasta que reinicies.</p>
+    </div>
+  </section>
+
+  <section class="step once">
+    <div class="step-n">C<small>UNA VEZ</small></div>
+    <div>
+      <h3>Antigravity, con la sesión iniciada</h3>
+      <p>El orquestador usa la sesión OAuth de la app: por eso el gasto sale de tu suscripción y no de una API de pago. Si la app está cerrada, la abre él solo y espera. Lo único que no puede hacer por ti es iniciar sesión.</p>
+    </div>
+  </section>
+
+  <h2>El flujo, paso a paso</h2>
+  <p class="sub">Cinco pasos. Los tres primeros son tuyos; los dos últimos los hace Claude mientras miras.</p>
+
+  <section class="step">
+    <div class="step-n">1<small>PASO</small></div>
+    <div>
+      <h3>Comprueba que hay con qué trabajar</h3>
+      <p class="say">«¿Cómo está el orquestador?»</p>
+      <p>Claude consulta el estado y te responde con la app, el puerto, el presupuesto disponible y qué hay en la cola. Lo que buscas:</p>
+      <pre><code>Estado ............ CORRIENDO
+Disponible ahora .. 1.70M tokens
+Cola .............. vacía</code></pre>
+      <p>Si algo está mal, aquí se ve antes de gastar nada.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-n">2<small>PASO</small></div>
+    <div>
+      <h3>Protege el trabajo</h3>
+      <p>Los agentes escriben ficheros reales. Antes de soltarlos sobre un proyecto vivo, una rama:</p>
+      <pre class="cmd"><code>cd "/Users/usuario/Desktop/Cloude Code/aerogate" && git checkout -b agentes/documentacion</code></pre>
+      <p>Así todo lo que toquen queda aislado. Lo revisas con calma y, si no te convence, borras la rama y no ha pasado nada.</p>
+      <div class="note caution">
+        <span class="label">Precaución</span>
+        <p>Este es el paso que la gente se salta. Es también el único que te salva si un agente entiende mal la tarea.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-n">3<small>PASO</small></div>
+    <div>
+      <h3>Di qué quieres, y sobre qué carpeta</h3>
+      <p>En lenguaje normal. Dos datos son obligatorios: <strong>qué</strong> hacer y <strong>dónde</strong>.</p>
+      <p class="say">«Que los agentes documenten cada parser de aerogate, uno por fichero.»</p>
+      <p class="say">«Divide la revisión de <em>motor-horario</em> en cuatro tareas y ejecútalas.»</p>
+      <p class="say">«Que un agente escriba los tests de <em>aerointel</em> mientras seguimos con otra cosa.»</p>
+      <p>Claude convierte eso en un lote de tareas. Cada una lleva un prompt autocontenido, la carpeta sobre la que trabaja, el carril de coste y un tope de invocaciones.</p>
+      <div class="note">
+        <span class="label">Si algo debe ir en orden</span>
+        <p>Dilo. Claude encadena las tareas con dependencias: la segunda no arranca hasta que la primera termine bien. Si no lo dices, asume que son independientes y las trata como tales.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-n">4<small>PASO</small></div>
+    <div>
+      <h3>Ejecutar</h3>
+      <p class="say">«Ejecútalo.»</p>
+      <p>A partir de aquí va solo: levanta Antigravity si hace falta, despacha cada tarea, vigila el consumo y aparta las que no quepan en el presupuesto. Bloquea hasta terminar.</p>
+      <p>Costes reales medidos, para que calibres antes de lanzar:</p>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>Tipo de tarea</th><th>Tokens</th><th>Duración</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Trivial (crear un fichero corto)</td><td class="num">35–40 k</td><td class="num">~16 s</td></tr>
+            <tr><td>Leer 4 ficheros de código y documentarlos</td><td class="num">90–190 k</td><td class="num">~35 s</td></tr>
+            <tr><td>Leer 6 ficheros de código y documentarlos</td><td class="num">265 k</td><td class="num">~45 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Un lote de cuatro tareas de lectura amplia gastó <strong>644.000 tokens en 4 minutos</strong>: en torno al 38 % de la ventana de cinco horas. No es poco — conviene mirar el presupuesto antes de encadenar lotes grandes.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="step-n">5<small>PASO</small></div>
+    <div>
+      <h3>Revisa lo que hicieron</h3>
+      <p>El informe te dice, por tarea, el estado, los tokens, la duración y el resumen que escribió el agente. Para ver el cambio real en disco:</p>
+      <pre class="cmd"><code>cd "/Users/usuario/Desktop/Cloude Code/aerogate" && git diff --stat</code></pre>
+      <p>Lo que no te convenza, <code>git checkout -- &lt;fichero&gt;</code> y fuera. Si quieres el detalle completo de una tarea, pídeselo a Claude: <em>«¿qué dijo la tarea 3?»</em>.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <h2>Los carriles de coste</h2>
+  <p class="sub">No todos los modelos cuestan igual ni tienen la misma cuota libre. Cada tarea va por un carril; dentro de él se elige el modelo con más cuota disponible.</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr><th>Carril</th><th>Modelos</th><th>Cuándo usarlo</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="lane c">cheap</span></td>
+          <td>Gemini 3.5 / 3.6 Flash</td>
+          <td>Lo rutinario: documentar, inventariar, formatear. <strong>Es el valor por defecto</strong> y el depósito que tenías ocioso.</td>
+        </tr>
+        <tr>
+          <td><span class="lane b">balanced</span></td>
+          <td>Gemini 3.1 Pro (Low)</td>
+          <td>Trabajo que pide algo de criterio pero no es crítico.</td>
+        </tr>
+        <tr>
+          <td><span class="lane s">strong</span></td>
+          <td>Claude Opus 4.6, Sonnet 4.6, Gemini 3.1 Pro (High)</td>
+          <td>Solo lo difícil. Es la cuota cara y la primera que se agota.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Por defecto todo va a <code>cheap</code>. <strong>Si una tarea necesita criterio de verdad, dilo</strong> — Claude no siempre acierta solo. Basta con «esta mándala al carril fuerte».</p>
+
+  <h2>El corte por tokens</h2>
+  <p class="sub">El requisito era que ninguna tarea quede a medias. Por eso el control es de admisión, no de interrupción: nunca se mata un agente en marcha, se decide antes de lanzarlo si cabe entero.</p>
+
+  <div class="layers">
+    <div class="layer">
+      <b>01</b>
+      <div>
+        <p><strong>Cuota real del plan</strong></p>
+        <p>Se lee de Antigravity, modelo por modelo. Por debajo del 10 % no se despacha nada a ese modelo. Es el límite de verdad, no una estimación.</p>
+      </div>
+    </div>
+    <div class="layer">
+      <b>02</b>
+      <div>
+        <p><strong>Presupuesto propio</strong></p>
+        <p>Ventana deslizante de 5 horas sumando el consumo real. Una tarea entra solo si cabe entera dejando intacta una reserva del 15 %.</p>
+      </div>
+    </div>
+    <div class="layer">
+      <b>03</b>
+      <div>
+        <p><strong>Tope por tarea</strong></p>
+        <p>Un límite de invocaciones corta en seco a un agente que se desboque, aunque quede presupuesto de sobra.</p>
+      </div>
+    </div>
+  </div>
+
+  <p>Lo que no cabe queda <strong>diferido</strong>, con el motivo y la hora en que se libera cuota. No se pierde: cuando la ventana se repone, le dices a Claude <em>«reencola lo diferido»</em> y sigue.</p>
+
+  <div class="note">
+    <span class="label">Sobre el presupuesto</span>
+    <p>El techo de 2 millones de tokens es <strong>autoimpuesto</strong>, no una lectura de tu plan: sirve para repartir el gasto a lo largo del día. El límite real de Google lo vigila la capa 01. Si quieres ser más conservador, pídeselo a Claude: «baja el presupuesto a 500.000».</p>
+  </div>
+
+  <h2>Consulta rápida</h2>
+  <p class="sub">Las once herramientas que Claude tiene disponibles. No necesitas memorizarlas —él elige— pero ayuda saber qué se le puede pedir.</p>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr><th>Herramienta</th><th>Qué hace</th><th>Cómo pedirla</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="tool">agy_estado</td><td>Diagnóstico completo</td><td>«¿cómo está el orquestador?»</td></tr>
+        <tr><td class="tool">agy_modelos</td><td>Catálogo con cuota real y hora de reposición</td><td>«¿cómo va la cuota?»</td></tr>
+        <tr><td class="tool">agy_presupuesto</td><td>Consultar y ajustar el techo de tokens</td><td>«baja el presupuesto a 500.000»</td></tr>
+        <tr><td class="tool">agy_tarea_crear</td><td>Encolar una tarea</td><td>«añade una tarea que…»</td></tr>
+        <tr><td class="tool">agy_tareas_crear_lote</td><td>Encolar un plan entero</td><td>«reparte esto entre varios agentes»</td></tr>
+        <tr><td class="tool">agy_ejecutar</td><td>Procesar la cola, con control de presupuesto</td><td>«ejecútalo»</td></tr>
+        <tr><td class="tool">agy_tareas</td><td>Listado resumido de la cola</td><td>«¿qué hay en la cola?»</td></tr>
+        <tr><td class="tool">agy_estado_tarea</td><td>Detalle y resultado de una tarea</td><td>«¿qué dijo la tarea 3?»</td></tr>
+        <tr><td class="tool">agy_cancelar</td><td>Parar una tarea y su agente</td><td>«cancela la tarea 2»</td></tr>
+        <tr><td class="tool">agy_reencolar</td><td>Devolver a pendientes lo diferido</td><td>«reencola lo diferido»</td></tr>
+        <tr><td class="tool">agy_limpiar</td><td>Vaciar la cola de tareas terminadas</td><td>«limpia la cola»</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Lo que conviene saber antes de confiar</h2>
+  <p class="sub">Tres límites reales. Ninguno es un fallo: son consecuencias del diseño, y saberlos evita sorpresas.</p>
+
+  <h3>Los agentes no ven vuestra conversación</h3>
+  <p>Cada tarea tiene que ser autoexplicativa. Claude las escribe así, pero por eso a veces te preguntará detalles que a ti te parecen obvios: para él lo son, para el worker no.</p>
+
+  <h3>Trabajan en paralelo sobre las mismas carpetas</h3>
+  <p>Dos agentes editando el mismo fichero a la vez se pisan. Claude los encadena con dependencias cuando detecta el riesgo, pero si tú sabes que algo debe ir en orden, dilo.</p>
+
+  <h3>El estado es compartido entre chats</h3>
+  <p>La cola y el presupuesto son únicos para todas tus sesiones —así el presupuesto tiene sentido—. Está preparado para varios procesos a la vez, pero <strong>no lances la ejecución desde dos chats a la vez sobre las mismas carpetas</strong>: la cola aguanta, los ficheros no.</p>
+
+  <div class="note danger">
+    <span class="label">Regla de oro</span>
+    <p>Empieza por trabajo <strong>aditivo</strong> —documentar, inventariar, añadir tests— antes que por trabajo que modifica lógica existente. Crea ficheros nuevos en vez de tocar los tuyos: si sale mal, borras y ya. Y ves cómo escriben antes de darles nada serio.</p>
+  </div>
+
+  <h2>Si algo falla</h2>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Claude dice que no encuentra las herramientas</td>
+          <td>La sesión arrancó antes de registrar el servidor</td>
+          <td>Reinicia Claude Code</td>
+        </tr>
+        <tr>
+          <td>«Antigravity no está corriendo»</td>
+          <td>La app está cerrada o sin sesión iniciada</td>
+          <td>Ábrela y comprueba que has entrado con tu cuenta</td>
+        </tr>
+        <tr>
+          <td>Todas las tareas salen diferidas</td>
+          <td>Presupuesto agotado en la ventana de 5 h</td>
+          <td>Espera a la reposición, o sube el presupuesto</td>
+        </tr>
+        <tr>
+          <td>«Cuota agotada para…»</td>
+          <td>Ese modelo llegó al suelo del 10 %</td>
+          <td>Manda la tarea a otro carril, o espera al reset</td>
+        </tr>
+        <tr>
+          <td>Una tarea sale fallida por dependencia</td>
+          <td>La tarea de la que depende falló o se canceló</td>
+          <td>Arregla la primera y vuelve a encolar</td>
+        </tr>
+        <tr>
+          <td>«Terminó sin producir ningún texto de salida»</td>
+          <td>Se quedó sin margen de pasos mientras aún leía</td>
+          <td>Reintentar con más <code>maxInvocations</code> — ver el aviso de abajo</td>
+        </tr>
+        <tr>
+          <td>El agente hizo algo raro</td>
+          <td>El prompt no era suficientemente concreto</td>
+          <td><code>git checkout</code> y reformula la tarea</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note caution">
+    <span class="label">El fallo que cuesta cuota sin dar nada</span>
+    <p>Cada tarea tiene un techo de pasos. <strong>Si se agota mientras el agente todavía está leyendo, termina sin escribir nada</strong> — y la cuota se gastó igual. Pasó de verdad: una tarea con seis ficheros que leer consumió 194.700 tokens de entrada y cero de salida.</p>
+    <p>Claude ya dimensiona el techo según cuántos ficheros haya que leer, y en tareas largas pide al agente que <strong>escriba según avanza</strong> en vez de leerlo todo primero. Así, si se queda corto, el fichero ya tiene valor. Si ves este error, basta con decirle «reintenta con más margen».</p>
+  </div>
+
+  <p>Y si nada de esto encaja, lo más rápido es preguntárselo a Claude: tiene acceso al diagnóstico completo y a los registros de cada tarea.</p>
+
+  <footer class="doc">
+    antigravity-orchestrator v0.1.0<br>
+    Detalle técnico de la API: docs/ANTIGRAVITY_API.md<br>
+    Verificado contra Antigravity 2.0.11
+  </footer>
+
+</div>
